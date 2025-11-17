@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Ultimate Purchase Decision Helper — By Cornelius Aurelius</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+/* ------------------ RESET + BASE ------------------ */
+* {
+    margin: 0; padding: 0; box-sizing: border-box;
+}
+body {
+    font-family: -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+    background: linear-gradient(180deg, #f9fbff, #eef2f7);
+    color: #222;
+    padding-bottom: 80px;
+}
+
+/* ------------------ HEADER ------------------ */
+header {
+    background: linear-gradient(135deg, #4a6cf7, #87b8ff);
+    color: white;
+    padding: 28px;
+    text-align: center;
+    font-size: 26px;
+    font-weight: bold;
+    border-bottom-left-radius: 14px;
+    border-bottom-right-radius: 14px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+}
+
+/* ------------------ CONTAINER ------------------ */
+.container {
+    max-width: 900px;
+    margin: 25px auto;
+    background: white;
+    padding: 22px;
+    border-radius: 14px;
+    box-shadow: 0 0 25px rgba(0,0,0,0.08);
+}
+h2 {
+    margin-top: 30px;
+    margin-bottom: 12px;
+    font-size: 20px;
+    border-bottom: 2px solid #e9edf6;
+    padding-bottom: 6px;
+}
+label {
+    font-weight: bold;
+    display: block;
+    margin-top: 20px;
+}
+input, textarea, select {
+    width: 100%;
+    padding: 14px;
+    margin-top: 8px;
+    border: 1px solid #c9d3e3;
+    border-radius: 10px;
+    font-size: 16px;
+    background: #f9fbff;
+}
+
+/* ------------------ BUTTON ------------------ */
+button {
+    width: 100%;
+    padding: 16px;
+    margin-top: 25px;
+    border: none;
+    border-radius: 12px;
+    background: #4a6cf7;
+    color: white;
+    font-size: 19px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+}
+button:hover {
+    background: #3c5be0;
+}
+
+/* ------------------ LOADER ------------------ */
+#loader {
+    display: none;
+    margin-top: 20px;
+    text-align: center;
+}
+.spinner {
+    width: 40px;
+    height: 40px;
+    border: 4px solid #dce6ff;
+    border-top-color: #4a6cf7;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin: 0 auto 12px;
+}
+@keyframes spin {
+    100% { transform: rotate(360deg); }
+}
+.loading-text {
+    font-size: 17px;
+    color: #4a6cf7;
+    animation: blink 1.2s infinite steps(2, start);
+}
+@keyframes blink {
+    50% { opacity: 0.4; }
+}
+
+/* ------------------ RESULTS ------------------ */
+#resultArea {
+    margin-top: 35px;
+    padding: 20px;
+    border-radius: 14px;
+    display: none;
+    animation: fadeIn 0.6s ease;
+}
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Verdict colors */
+.buy { background: #e3ffe9; border-left: 6px solid #2ecc71; }
+.wait { background: #fff7e3; border-left: 6px solid #f4b500; }
+.nobuy { background: #ffe3e3; border-left: 6px solid #e74c3c; }
+
+.verdict {
+    font-size: 26px;
+    font-weight: bold;
+    margin-bottom: 12px;
+}
+
+/* Meters */
+.meter {
+    margin: 10px 0;
+}
+.meter-label {
+    font-size: 15px;
+    margin-bottom: 6px;
+}
+.meter-bar {
+    height: 12px;
+    border-radius: 8px;
+    background: #e5eaf1;
+    overflow: hidden;
+}
+.meter-fill {
+    height: 12px;
+    border-radius: 8px;
+    background: #4a6cf7;
+    width: 0%;
+    transition: width 0.7s ease;
+}
+
+/* Cards */
+.card {
+    margin-top: 18px;
+    padding: 16px;
+    background: #f6f9ff;
+    border-radius: 12px;
+}
+
+/* Footer */
+footer {
+    margin-top: 40px;
+    text-align: center;
+    opacity: 0.75;
+    font-size: 14px;
+}
+footer a {
+    color: #4a6cf7;
+    font-weight: bold;
+}
+</style>
+</head>
+
+
+<body>
+
+<header>Ultimate Purchase Decision Helper</header>
+
+<div class="container">
+
+    <label>What are you thinking about buying?</label>
+    <input id="item" placeholder="Example: Noise-cancelling headphones">
+
+    <label>Price (£ or $)</label>
+    <input id="price" type="number" placeholder="Enter the total cost">
+
+    <label>Your monthly income</label>
+    <input id="income" type="number" placeholder="Optional but improves accuracy">
+
+    <label>Why do you want this item?</label>
+    <textarea id="reason" rows="4" placeholder="Be honest — your wording influences the decision engine"></textarea>
+
+    <label>How much do you NEED it?</label>
+    <input id="need" type="range" min="0" max="10" value="5">
+
+    <label>How much do you WANT it?</label>
+    <input id="want" type="range" min="0" max="10" value="5">
+
+    <label>How often will you use it?</label>
+    <select id="usage">
+        <option value="daily">Daily</option>
+        <option value="weekly">Weekly</option>
+        <option value="monthly">Monthly</option>
+        <option value="rarely">Rarely</option>
+    </select>
+
+    <button onclick="startAnalysis()">Analyze Decision</button>
+
+    <!-- LOADER -->
+    <div id="loader">
+        <div class="spinner"></div>
+        <div class="loading-text">Analyzing...</div>
+    </div>
+
+    <!-- RESULTS -->
+    <div id="resultArea"></div>
+
+</div>
+
+<footer>
+    Created by <b>CORNELIUS AURELIUS</b><br>
+    <a href="https://zenodo.org/records/17362534" target="_blank">The Peace License</a>
+</footer>
+
+
+
+
+<script>
+/* ------------------ ANALYSIS ENGINE ------------------ */
+
+function startAnalysis() {
+    document.getElementById("loader").style.display = "block";
+    document.getElementById("resultArea").style.display = "none";
+
+    setTimeout(runAnalysis, 1200); // artificial delay for UX
+}
+
+function runAnalysis() {
+    document.getElementById("loader").style.display = "none";
+
+    const item = document.getElementById("item").value.trim();
+    const price = parseFloat(document.getElementById("price").value) || 0;
+    const income = parseFloat(document.getElementById("income").value) || 0;
+    const reason = document.getElementById("reason").value.toLowerCase();
+    const need = parseInt(document.getElementById("need").value);
+    const want = parseInt(document.getElementById("want").value);
+    const usage = document.getElementById("usage").value;
+
+    let regret = 0;
+    let financialImpact = 0;
+    let emotionalFlags = 0;
+    let longTermValue = 0;
+
+    /* ------------------ REGRET ESTIMATION ------------------ */
+    if (price > income * 0.3) regret += 30;
+    if (usage === "rarely") regret += 25;
+    if (want > need) regret += 15;
+    if (reason.includes("bored") || reason.includes("boredom")) regret += 20;
+    if (reason.includes("discount")) regret += 15;
+    if (reason.includes("treat myself")) regret += 10;
+
+    /* ------------------ FINANCIAL IMPACT ------------------ */
+    if (income > 0) financialImpact = (price / income) * 100;
+    else financialImpact = price > 200 ? 40 : 15;
+
+    /* ------------------ EMOTIONAL FLAGS ------------------ */
+    const emotionWords = ["stress", "sad", "lonely", "fomo", "pressure", "trend", "validation"];
+    emotionWords.forEach(word => {
+        if (reason.includes(word)) emotionalFlags += 10;
+    });
+
+    /* ------------------ LONG TERM VALUE ------------------ */
+    if (usage === "daily") longTermValue += 30;
+    if (usage === "weekly") longTermValue += 20;
+    if (need >= 7) longTermValue += 20;
+    if (reason.includes("work") || reason.includes("career")) longTermValue += 25;
+    if (reason.includes("health")) longTermValue += 25;
+
+    /* ------------------ FINAL DECISION ------------------ */
+    const score = longTermValue - regret - emotionalFlags - (financialImpact / 5);
+
+    let verdictClass = "";
+    let verdictText = "";
+
+    if (score >= 20) {
+        verdictClass = "buy";
+        verdictText = "BUY";
+    } else if (score > -10) {
+        verdictClass = "wait";
+        verdictText = "WAIT";
+    } else {
+        verdictClass = "nobuy";
+        verdictText = "DON'T BUY";
+    }
+
+    /* ------------------ OUTPUT ------------------ */
+    const resultDiv = document.getElementById("resultArea");
+    resultDiv.className = verdictClass;
+
+    resultDiv.innerHTML = `
+        <div class="verdict">${verdictText}</div>
+
+        <div class="meter">
+            <div class="meter-label">Regret Probability</div>
+            <div class="meter-bar"><div class="meter-fill" style="width:${Math.min(regret,100)}%"></div></div>
+        </div>
+
+        <div class="meter">
+            <div class="meter-label">Financial Impact</div>
+            <div class="meter-bar"><div class="meter-fill" style="width:${Math.min(financialImpact,100)}%"></div></div>
+        </div>
+
+        <div class="meter">
+            <div class="meter-label">Emotional Influence</div>
+            <div class="meter-bar"><div class="meter-fill" style="width:${Math.min(emotionalFlags,100)}%"></div></div>
+        </div>
+
+        <div class="meter">
+            <div class="meter-label">Long-Term Value</div>
+            <div class="meter-bar"><div class="meter-fill" style="width:${Math.min(longTermValue,100)}%"></div></div>
+        </div>
+
+        <div class="card">
+            <b>Why this verdict?</b><br><br>
+            <b>Regret Factors:</b> ${regret}<br>
+            <b>Financial Impact:</b> ${financialImpact.toFixed(1)}% of monthly income<br>
+            <b>Emotional Flags:</b> ${emotionalFlags}<br>
+            <b>Predicted Long-Term Value:</b> ${longTermValue}<br>
+        </div>
+
+        <div class="card">
+            <b>Personal Insight:</b><br>
+            ${reason.length < 10 ? "Try writing a longer reason to get deeper insights." : createInsight(reason)}
+        </div>
+    `;
+
+    resultDiv.style.display = "block";
+}
+
+/* ------------------ INSIGHT ENGINE ------------------ */
+function createInsight(reason) {
+    if (reason.includes("work")) return "This purchase may increase productivity and professional growth.";
+    if (reason.includes("health")) return "Health-related purchases typically have high long-term value.";
+    if (reason.includes("trend") || reason.includes("fashion")) return "Trend-based purchases have high regret potential.";
+    if (reason.includes("discount")) return "Buying due to discounts often leads to regret.";
+    if (reason.includes("fun")) return "Fun is important — ensure it fits your budget comfortably.";
+    if (reason.includes("replace")) return "Replacing old or broken items tends to be a good decision.";
+
+    return "The decision appears to be motivated by mixed factors. Reflect on long-term value.";
+}
+</script>
+
+</body>
+</html>
